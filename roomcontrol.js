@@ -1,73 +1,63 @@
+const Room = require('../models/Room');
 
-const Room = require("../models/room");
-
-// error handler used by every function
-const handleError = (res, err) => {
-  if (err.code === 11000)
-    return res.status(409).json({ message: "Room number already exists" });
-  if (err.name === "ValidationError")
-    return res.status(400).json({
-      message: Object.values(err.errors)
-        .map((e) => e.message)
-        .join(", "),
-    });
-  if (err.name === "CastError")
-    return res.status(400).json({ message: "Invalid room id" });
-  res.status(500).json({ message: "Server error", error: err.message });
-};
-
-// POST /api/rooms
+// POST /api/rooms - Add a new room
 exports.createRoom = async (req, res) => {
   try {
     const room = await Room.create(req.body);
     res.status(201).json(room);
-  } catch (err) {
-    handleError(res, err);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 };
 
-// GET /api/rooms
-exports.getRooms = async (req, res) => {
+// GET /api/rooms - Retrieve all rooms
+exports.getAllRooms = async (req, res) => {
   try {
     const rooms = await Room.find();
     res.status(200).json(rooms);
-  } catch (err) {
-    handleError(res, err);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 };
 
-// GET /api/rooms/:id
+// GET /api/rooms/:id - Retrieve room by ID
 exports.getRoomById = async (req, res) => {
   try {
     const room = await Room.findById(req.params.id);
-    if (!room) return res.status(404).json({ message: "Room not found" });
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
     res.status(200).json(room);
-  } catch (err) {
-    handleError(res, err);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 };
 
-// PUT /api/rooms/:id
+// PUT /api/rooms/:id - Update room details
 exports.updateRoom = async (req, res) => {
   try {
     const room = await Room.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
-      runValidators: true,
+      runValidators: true
     });
-    if (!room) return res.status(404).json({ message: "Room not found" });
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
     res.status(200).json(room);
-  } catch (err) {
-    handleError(res, err);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 };
 
-// DELETE /api/rooms/:id
+// DELETE /api/rooms/:id - Delete a room
 exports.deleteRoom = async (req, res) => {
   try {
     const room = await Room.findByIdAndDelete(req.params.id);
-    if (!room) return res.status(404).json({ message: "Room not found" });
-    res.status(200).json({ message: "Room deleted successfully" });
-  } catch (err) {
-    handleError(res, err);
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
+    res.status(200).json({ message: 'Room deleted successfully' });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 };
